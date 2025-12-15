@@ -5,6 +5,5 @@ Cargo.lock
 *.key
 *.key2
 *.sh
-signature
 src/lib/target
 wasmsign2
