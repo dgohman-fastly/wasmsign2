@@ -2,6 +2,7 @@ use wasmsign2::{
     BoxedPredicate, KeyPair, Module, PublicKey, PublicKeySet, SecretKey, Section, WSError,
 };
 
+use wasmsign2::reexports::ct_codecs::{Encoder, Hex};
 use wasmsign2::reexports::log;
 
 use clap::{command, Arg, Command};
@@ -307,7 +308,11 @@ fn start() -> Result<(), WSError> {
         kp.sk.to_file(sk_file)?;
         println!("Secret key saved to [{sk_file}]");
         kp.pk.to_file(pk_file)?;
-        println!("Public key saved to [{pk_file}]");
+        let pk = kp.pk.attach_default_key_id();
+        println!(
+            "Public key saved to [{pk_file}] (key id: [{}])",
+            Hex::encode_to_string(pk.key_id.unwrap()).unwrap()
+        );
     } else if let Some(matches) = matches.subcommand_matches("split") {
         let input_file = matches.get_one::<String>("in").map(|s| s.as_str());
         let output_file = matches.get_one::<String>("out").map(|s| s.as_str());
@@ -427,7 +432,14 @@ fn start() -> Result<(), WSError> {
         } else {
             pk.verify(&mut reader, detached_signatures)?;
         }
-        println!("Signature is valid.");
+        if let Some(key_id) = pk.key_id {
+            println!(
+                "Signature is valid (key id: [{}]).",
+                Hex::encode_to_string(key_id).unwrap()
+            );
+        } else {
+            println!("Signature is valid.");
+        }
     } else if let Some(matches) = matches.subcommand_matches("detach") {
         let input_file = matches.get_one::<String>("in").map(|s| s.as_str());
         let output_file = matches.get_one::<String>("out").map(|s| s.as_str());
