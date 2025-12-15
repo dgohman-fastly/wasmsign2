@@ -355,13 +355,13 @@ fn start() -> Result<(), WSError> {
             .get_one::<String>("secret_key")
             .ok_or(WSError::UsageError("Missing secret key file"))?.as_str();
         let sk = match matches.get_flag("ssh") {
-            false => SecretKey::from_file(sk_file)?,
+            false => SecretKey::from_any_file(sk_file)?,
             true => SecretKey::from_openssh_file(sk_file)?,
         };
         let pk_file = matches.get_one::<String>("public_key").map(|s| s.as_str());
         let key_id = if let Some(pk_file) = pk_file {
             let pk = match matches.get_flag("ssh") {
-                false => PublicKey::from_file(pk_file)?,
+                false => PublicKey::from_any_file(pk_file)?,
                 true => PublicKey::from_openssh_file(pk_file)?,
             }
             .attach_default_key_id();
@@ -407,7 +407,7 @@ fn start() -> Result<(), WSError> {
                 .get_one::<String>("public_key")
                 .ok_or(WSError::UsageError("Missing public key file"))?.as_str();
             match matches.get_flag("ssh") {
-                false => PublicKey::from_file(pk_file)?,
+                false => PublicKey::from_any_file(pk_file)?,
                 true => PublicKey::from_openssh_file(pk_file)?,
             }
         }
@@ -495,7 +495,7 @@ fn start() -> Result<(), WSError> {
                 false => {
                     let mut pks = std::collections::HashSet::new();
                     for pk_file in pk_files {
-                        let pk = PublicKey::from_file(pk_file.as_str())?;
+                        let pk = PublicKey::from_any_file(pk_file.as_str())?;
                         pks.insert(pk);
                     }
                     PublicKeySet::new(pks)
